@@ -1,5 +1,5 @@
 --- a/kernel/core/init.c	2026-12-03 11:57:08.672602181 -0800
-+++ b/kernel/core/init.c	2026-12-03 12:26:05.112450641 -0800
++++ b/kernel/core/init.c	2026-12-03 13:03:05.288254955 -0800
 @@ -5,6 +5,7 @@
  #include <linux/rcupdate.h>
  #include <linux/sched.h>
@@ -73,7 +73,7 @@
  
  #ifdef CONFIG_KSU_DEBUG
  	pr_alert("*************************************************************");
-@@ -149,86 +117,49 @@
+@@ -149,86 +117,48 @@
  		return ret;
  	}
  
@@ -97,12 +97,12 @@
 -
 -	if (ksu_late_loaded) {
 -		pr_info("late load mode, skipping kprobe hooks\n");
-+    ksu_sucompat_init();
- 
+-
 -		apply_kernelsu_rules();
 -		cache_sid();
 -		setup_ksu_cred();
--
++    ksu_sucompat_init();
+ 
 -		// Grant current process (ksud late-load) root
 -		// with KSU SELinux domain before enforcing SELinux, so it
 -		// can continue to access /data/app etc. after enforcement.
@@ -113,7 +113,7 @@
 -		ksu_load_allow_list();
 +    ksu_sulog_init();
  
- 		ksu_stop_ksud_execve_hook();
+-		ksu_stop_ksud_execve_hook();
 -		ksu_syscall_hook_manager_init();
 +    ksu_adb_root_init();
  
@@ -177,7 +177,7 @@
  
  	// Wait for any in-flight RCU readers (e.g. handler traversing allow_list)
  	synchronize_rcu();
-@@ -242,7 +173,7 @@
+@@ -242,7 +172,7 @@
  
  	ksu_shell_su_adb_only_exit();
  	ksu_selinux_hide_exit();
