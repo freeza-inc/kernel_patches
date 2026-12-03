@@ -1,16 +1,21 @@
---- a/kernel/supercall/dispatch.c	2026-10-19 01:08:42.497933721 -0700
-+++ b/kernel/supercall/dispatch.c	2026-10-19 01:13:47.337877270 -0700
-@@ -50,9 +50,6 @@
+diff --git a/kernel/supercall/dispatch.c b/kernel/supercall/dispatch.c
+index 06e8f077..e4589422 100644
+--- a/kernel/supercall/dispatch.c
++++ b/kernel/supercall/dispatch.c
+@@ -49,24 +49,14 @@ static int do_get_info(void __user *arg)
+ {
+     struct ksu_get_info_cmd cmd = { .version = KERNEL_SU_VERSION, .flags = 0 };
  
- #ifdef MODULE
-     cmd.flags |= KSU_GET_INFO_FLAG_LKM;
+-#ifdef MODULE
+-    cmd.flags |= KSU_GET_INFO_FLAG_LKM;
 -    if (ksu_bundled) {
 -        cmd.flags |= KSU_GET_INFO_FLAG_BUNDLED;
 -    }
- #endif
- 
+-#endif
+-
      if (ksuver_override)
-@@ -61,11 +58,8 @@
+         cmd.version = ksuver_override;
+ 
      if (is_manager()) {
          cmd.flags |= KSU_GET_INFO_FLAG_MANAGER;
      }
@@ -23,15 +28,17 @@
          cmd.flags |= KSU_GET_INFO_FLAG_PREINIT;
      }
      cmd.features = KSU_FEATURE_MAX;
-@@ -85,17 +79,11 @@
+@@ -84,19 +74,9 @@ static int do_get_info_legacy(void __user *arg)
+ {
+     struct ksu_get_info_legacy_cmd cmd = { .version = KERNEL_SU_VERSION, .flags = 0 };
  
- #ifdef MODULE
-     cmd.flags |= KSU_GET_INFO_FLAG_LKM;
+-#ifdef MODULE
+-    cmd.flags |= KSU_GET_INFO_FLAG_LKM;
 -    if (ksu_bundled) {
 -        cmd.flags |= KSU_GET_INFO_FLAG_BUNDLED;
 -    }
- #endif
- 
+-#endif
+-
      if (is_manager()) {
          cmd.flags |= KSU_GET_INFO_FLAG_MANAGER;
      }

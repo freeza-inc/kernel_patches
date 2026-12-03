@@ -1,8 +1,8 @@
 diff --git a/kernel/supercall/dispatch.c b/kernel/supercall/dispatch.c
-index be9101ff..90a3c49a 100644
+index b958ff58..fbf5410d 100644
 --- a/kernel/supercall/dispatch.c
 +++ b/kernel/supercall/dispatch.c
-@@ -745,11 +745,7 @@ static int do_get_hook_mode(void __user *arg)
+@@ -764,11 +764,7 @@ static int do_get_hook_mode(void __user *arg)
  {
      struct ksu_get_hook_mode_cmd cmd = {0};
  
