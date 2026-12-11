@@ -1,0 +1,13 @@
+--- a/kernel/policy/allowlist.c	2026-12-11 09:13:30.951398100 -0800
++++ b/kernel/policy/allowlist.c	2026-12-11 09:17:00.868612840 -0800
+@@ -352,10 +352,6 @@
+ 
+ bool ksu_uid_should_umount(uid_t uid)
+ {
+-    if (likely(ksu_is_manager_appid_valid()) && unlikely(ksu_get_manager_appid() == uid % PER_USER_RANGE)) {
+-        // we should not umount on manager!
+-        return false;
+-    }
+ #ifdef CONFIG_KSU_DISABLE_POLICY
+     return !__ksu_is_allow_uid(uid);
+ #else
