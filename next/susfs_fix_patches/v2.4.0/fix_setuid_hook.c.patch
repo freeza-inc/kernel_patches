@@ -1,8 +1,6 @@
-diff --git a/kernel/hook/setuid_hook.c b/kernel/hook/setuid_hook.c
-index 6bcff6ad..24976378 100644
---- a/kernel/hook/setuid_hook.c
-+++ b/kernel/hook/setuid_hook.c
-@@ -20,37 +20,133 @@
+--- a/kernel/hook/setuid_hook.c	2026-12-15 13:34:56.496067047 -0800
++++ b/kernel/hook/setuid_hook.c	2026-12-15 13:58:45.615813544 -0800
+@@ -20,41 +20,142 @@
  #include "manager/manager_identity.h"
  #include "infra/seccomp_cache.h"
  #include "supercall/supercall.h"
@@ -24,11 +22,11 @@ index 6bcff6ad..24976378 100644
 -    if (unlikely(is_uid_manager(new_uid))) {
 -        spin_lock_irq(&current->sighand->siglock);
 -        ksu_seccomp_allow_cache(current->seccomp.filter, __NR_reboot);
--        ksu_set_task_tracepoint_flag(current);
 -        spin_unlock_irq(&current->sighand->siglock);
 +    schedule_work(&susfs_extra_works);
 +}
  
+-        ksu_mark_task(current, true);
 +static int handle_zygote_setresuid(uid_t ruid) {
 +    // Check if spawned process is isolated service first, and force to do umount if so
 +    if (is_isolated_process(ruid)) {
@@ -55,9 +53,6 @@ index 6bcff6ad..24976378 100644
 -            ksu_seccomp_allow_cache(current->seccomp.filter, __NR_reboot);
 -            spin_unlock_irq(&current->sighand->siglock);
 -        }
--        ksu_set_task_tracepoint_flag(current);
--    } else {
--        ksu_clear_task_tracepoint_flag_if_needed(current);
 +    // - Check if spawned process is normal user app and needs to be umounted
 +    // - Now app_profile for webview_zygote is available in KernelSU manager
 +    if (likely(is_appuid(ruid) && ksu_uid_should_umount(ruid))) {
@@ -88,17 +83,15 @@ index 6bcff6ad..24976378 100644
 +    return 0;
 +}
 +
-+static int handle_zygote_next_setresuid(uid_t ruid) {
+++static int handle_zygote_next_setresuid(uid_t ruid) {
 +    // Check if spawned process is isolated service first, and force to do umount if so
 +    if (is_isolated_process(ruid)) {
 +        susfs_set_current_proc_no_su();
 +        susfs_set_current_proc_umounted();
 +        susfs_set_current_proc_umounted_for_zygote_next();
 +        goto do_susfs_work;
-     }
- 
--    // Handle kernel umount
--    ksu_handle_umount(old_uid, new_uid);
++    }
++
 +    // - Since ksu maanger app uid is excluded in allow_list_arr, so ksu_uid_should_umount(manager_uid)
 +    //   will always return true, that's why we need to explicitly check if new_uid belongs to
 +    //   ksu manager.
@@ -106,6 +99,9 @@ index 6bcff6ad..24976378 100644
 +    if (likely(ksu_is_manager_appid_valid()) && unlikely(is_uid_manager(ruid))) {
 +        disable_seccomp();
 +        pr_info("install fd for manager: %d\n", ruid);
++
+         ksu_mark_task(current, true);
+-    } else {
 +        ksu_install_fd();
 +        return 0;
 +    }
@@ -116,12 +112,16 @@ index 6bcff6ad..24976378 100644
 +        susfs_set_current_proc_no_su();
 +        susfs_set_current_proc_umounted();
 +        susfs_set_current_proc_umounted_for_zygote_next();
+         ksu_unmark_current();
 +        goto do_susfs_work;
-+    }
-+
+     }
+ 
+-    // Handle kernel umount
+-    ksu_handle_umount(old_uid, new_uid);
 +    // Disable seccomp restriction for root allowed apps since running with "su" will disable seccomp anyway
 +    if (ksu_is_allow_uid_for_current(ruid)) {
-+        disable_seccomp();
++		ksu_mark_task(current, true);
++		disable_seccomp();
 +        return 0;
 +    }
 +
@@ -136,10 +136,10 @@ index 6bcff6ad..24976378 100644
 +        // Handle extra susfs work
 +        ksu_handle_extra_susfs_work();
 +    }
-+
-+    return 0;
-+}
-+
+ 
+     return 0;
+ }
+ 
 +int ksu_handle_setresuid(uid_t ruid, uid_t euid, uid_t suid)
 +{
 +    uid_t cur_uid = current_uid().val;
@@ -153,6 +153,11 @@ index 6bcff6ad..24976378 100644
 +
 +    if (susfs_is_sid_equal(current_cred(), susfs_zygote_next_sid))
 +        return handle_zygote_next_setresuid(ruid);
- 
-     return 0;
- }
++
++    return 0;
++
++}
++
+ void __init ksu_setuid_hook_init(void)
+ {
+     ksu_kernel_umount_init();
