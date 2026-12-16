@@ -83,7 +83,7 @@
 +    return 0;
 +}
 +
-++static int handle_zygote_next_setresuid(uid_t ruid) {
++static int handle_zygote_next_setresuid(uid_t ruid) {
 +    // Check if spawned process is isolated service first, and force to do umount if so
 +    if (is_isolated_process(ruid)) {
 +        susfs_set_current_proc_no_su();
