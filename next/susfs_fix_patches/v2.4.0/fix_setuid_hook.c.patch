@@ -1,5 +1,5 @@
---- a/kernel/hook/setuid_hook.c	2026-12-17 13:58:29.856850879 -0800
-+++ b/kernel/hook/setuid_hook.c	2026-12-17 14:04:39.440788595 -0800
+--- a/kernel/hook/setuid_hook.c	2026-12-17 14:14:05.516686841 -0800
++++ b/kernel/hook/setuid_hook.c	2026-12-17 14:14:29.364683007 -0800
 @@ -20,39 +20,136 @@
  #include "manager/manager_identity.h"
  #include "infra/seccomp_cache.h"
